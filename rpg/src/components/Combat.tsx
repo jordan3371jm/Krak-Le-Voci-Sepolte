@@ -128,6 +128,9 @@ export default function Combat({ state: s, act }: { state: GameState; act: Act }
   const front = (arr: Combatant[]) => arr.filter(u => u.row === 'front');
   const back = (arr: Combatant[]) => arr.filter(u => u.row === 'back');
   const enemyRows = [back(c.enemies), front(c.enemies)].filter(r => r.length);
+  // Primo scontro di sempre: niente regole da leggere, solo l'attacco base evidenziato (le regole arrivano allo scontro dopo)
+  const firstFight = (s.totals.kills || 0) === 0;
+  const guideSkill = firstFight && c.phase === 'player' && !pending ? mainSkills.find(sk => sk.focusGain && canUseSkill(s, sk.id).ok)?.id : undefined;
   const partyRows = [front(c.party), back(c.party)].filter(r => r.length);
 
   return (
@@ -143,8 +146,8 @@ export default function Combat({ state: s, act }: { state: GameState; act: Act }
           </div>
         </div>
       )}
-      {(s.totals.kills || 0) === 0 && !s.tipsSeen.includes('combat') && !intro && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-3 animate-fade"><div className="w-full max-w-lg"><Tip id="combat" state={s} act={act} title={T('Il tuo primo scontro')}>
+      {!firstFight && !s.tipsSeen.includes('combat') && !intro && c.phase === 'player' && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-3 animate-fade"><div className="w-full max-w-lg"><Tip id="combat" state={s} act={act} title={T('⚔️ Come si combatte')}>
           <p>{rich(T('1. Tocca un\'**abilità**, poi il **nemico** da colpire. L\'attacco base dà Focus (◆), le abilità forti lo spendono.'))}</p>
           <p>{rich(T('2. Bordo **verde** = l\'azione è coerente col tuo Fardello e carica la Risonanza. Bordo **rosso** = gli è contraria e genera Dissonanza. Nessuna è sbagliata.'))}</p>
           <p>{T('3. Sotto ogni nemico (⚠) vedi la sua prossima mossa. Le pozioni non consumano il turno.')}</p>
@@ -203,12 +206,13 @@ export default function Combat({ state: s, act }: { state: GameState; act: Act }
               <span className="text-sm text-teal-200">✨ {F.echoName}</span> <span className="text-[11px] text-mist hidden sm:inline">— {F.echoDesc}</span>
             </button>
           )}
+          {guideSkill && <div className="text-center text-xs text-amber-200 animate-pulse">{T('👇 Tocca l\'abilità che brilla per colpire il nemico.')}</div>}
           <div className="grid grid-cols-3 lg:grid-cols-6 gap-1.5">
             {mainSkills.map(sk => {
               const ok = canUseSkill(s, sk.id);
               return (
                 <button key={sk.id} disabled={!ok.ok || c.phase !== 'player'} onClick={() => choose(sk)} title={T('{desc} · natura: {n}', { desc: sk.desc, n: sk.natures.map(n => NATURE_LABEL[n]).join(', ') })}
-                  className={`rounded-lg border ${coherenceOf(sk)} bg-black/40 p-1.5 text-left min-w-0 disabled:opacity-35 hover:bg-white/5 ${pending?.id === sk.id ? 'ring-2 ring-ember' : ''}`}>
+                  className={`rounded-lg border ${coherenceOf(sk)} bg-black/40 p-1.5 text-left min-w-0 disabled:opacity-35 hover:bg-white/5 ${pending?.id === sk.id ? 'ring-2 ring-ember' : ''} ${guideSkill === sk.id ? 'ring-2 ring-amber-400 animate-pulseGlow' : ''}`}>
                   <div className="text-xs sm:text-sm text-bone flex items-center gap-1.5 min-w-0">{artFor('skill_' + sk.id) ? <Icon name={'skill_' + sk.id} size={28} /> : sk.icon} <span className="truncate">{sk.name}</span></div>
                   <div className="text-[10px] text-mist truncate">{sk.focusCost ? `◆${sk.focusCost} ` : ''}{sk.focusGain ? '+1◆ ' : ''}{ok.why || sk.natures.map(n => NATURE_LABEL[n]).join('·')}</div>
                 </button>
