@@ -231,7 +231,7 @@ input[type=range], input[type=checkbox] { accent-color: #f59e0b; }
 .hamlet-pin-count.ghost { color: #e8dcc8; border-color: rgba(232,220,200,.5); }
 .hamlet-pin-label { margin-top: 3px; font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .06em; color: #f3e6cf; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 8px #000; opacity: 0; transition: opacity .25s; pointer-events: none; }
 .hamlet-pin:hover .hamlet-pin-label, .hamlet-pin:focus-visible .hamlet-pin-label { opacity: 1; }
-@media (min-width: 1024px) { .hamlet-pin.built .hamlet-pin-label { opacity: .85; } }
+@media (min-width: 640px) { .hamlet-pin.built .hamlet-pin-label { opacity: .85; } }
 @media (max-width: 640px) { .hamlet-pin-ring img, .hamlet-pin-ring svg { width: 30px !important; height: 30px !important; } }
 .campfire { position: absolute; bottom: -10px; left: 50%; width: 120px; height: 70px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 70%, rgba(255,190,90,.75), rgba(230,80,20,.35) 40%, transparent 70%); filter: blur(4px); animation: fire 1.6s ease-in-out infinite alternate; mix-blend-mode: screen; }
 @keyframes fire { 0% { opacity: .65; transform: translateX(-50%) scale(.94) } 40% { opacity: 1 } 100% { opacity: .8; transform: translateX(-50%) scale(1.06) } }
