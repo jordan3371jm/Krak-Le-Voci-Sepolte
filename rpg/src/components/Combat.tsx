@@ -36,16 +36,23 @@ function Unit({ u, s, targetable, onClick }: { u: Combatant; s: GameState; targe
     <button
       disabled={!targetable}
       onClick={onClick}
-      className={`relative rounded-xl border p-1.5 sm:p-2 text-left transition w-full ${pulse} ${u.side === 'enemy' && !dead && !targetable ? 'threat' : ''} ${dead ? 'dead border-stone-800' : targetable ? 'border-ember ring-2 ring-ember/60 cursor-pointer hover:bg-ember/10' : boss ? 'border-red-800 bg-red-950/20' : 'border-stone-700 bg-black/40'} ${fx.some(f => f.kind === 'dmg' || f.kind === 'crit') ? 'animate-shake' : ''}`}
+      className={`relative rounded-xl border p-1.5 sm:p-2.5 text-left transition w-full sm:w-40 lg:w-44 ${pulse} ${u.side === 'enemy' && !dead && !targetable ? 'threat' : ''} ${dead ? 'dead border-stone-800' : targetable ? 'border-ember ring-2 ring-ember/60 cursor-pointer hover:bg-ember/10' : boss ? 'border-red-800 bg-red-950/20' : 'border-stone-700 bg-black/40'} ${fx.some(f => f.kind === 'dmg' || f.kind === 'crit') ? 'animate-shake' : ''}`}
     >
       {fx.slice(-3).map((f, i) => (
         <span key={f.id} className={`fx-float text-sm ${f.kind === 'heal' ? 'text-green-300' : f.kind === 'crit' ? 'text-yellow-300 text-lg' : f.kind === 'miss' ? 'text-sky-300' : f.kind === 'echo' ? 'text-teal-200 text-lg' : f.kind === 'status' ? 'text-purple-300 text-xs' : 'text-red-300'}`} style={{ top: `${-4 - i * 14}px` }}>{f.text}</span>
       ))}
-      <div className="flex items-center gap-2">
-        {u.uid === 'hero' ? <Icon name={s.aberration ? 'corruzione' : s.classId} size={40} /> : (artFor(u.defId) ? <img src={artFor(u.defId)} alt="" className={`rounded-full object-cover ${u.side === 'enemy' && !dead ? 'portrait-uncanny' : 'portrait-alive'} shrink-0 ${boss ? 'ring-2 ring-red-500/70' : 'ring-1 ring-ember/50'}`} style={{ width: boss ? 56 : 40, height: boss ? 56 : 40 }} /> : <Sigil emoji={u.icon} size={boss ? 56 : 44} tone={u.side === 'enemy' ? (boss ? 'blood' : 'ember') : 'teal'} />)}
-        <div className="min-w-0 flex-1">
-          <div className="text-xs text-bone truncate">{u.name}{u.row === 'back' ? <span className="text-[9px] text-mist">{' '}{T('· retrovia')}</span> : ''}</div>
-          <Bar value={u.hp} max={u.maxHp} color={u.side === 'enemy' ? 'bg-gradient-to-r from-red-900 to-red-500' : 'bg-gradient-to-r from-emerald-800 to-emerald-500'} height="h-1.5" />
+      <div className={`flex items-center gap-2 sm:flex-col sm:gap-1.5 sm:text-center ${u.side === 'party' ? 'flex-col gap-1 text-center' : ''}`}>
+        {(() => {
+          const art = u.uid === 'hero' ? (s.aberration ? artFor('corruzione') : artFor(s.classId)) : artFor(u.defId);
+          const size = boss ? 'w-14 h-14 sm:w-28 sm:h-28' : 'w-11 h-11 sm:w-20 sm:h-20';
+          const ring = u.side === 'enemy' ? (boss ? 'ring-2 ring-red-500/80 shadow-[0_0_24px_rgba(220,38,38,.45)]' : 'ring-1 ring-red-700/70 shadow-[0_0_14px_rgba(220,38,38,.25)]') : u.uid === 'hero' ? 'ring-2 ring-amber-400/80 shadow-[0_0_18px_rgba(251,191,36,.35)]' : 'ring-1 ring-teal-500/60 shadow-[0_0_12px_rgba(45,212,191,.2)]';
+          return art
+            ? <img src={art} alt="" className={`unit-portrait rounded-full object-cover shrink-0 ${size} ${ring} ${u.side === 'enemy' && !dead ? 'portrait-uncanny' : 'portrait-alive'}`} style={u.uid === 'hero' ? { objectPosition: '50% 18%' } : undefined} />
+            : <span className={`shrink-0 ${size} flex items-center justify-center`}><Sigil emoji={u.icon} size={boss ? 56 : 44} tone={u.side === 'enemy' ? (boss ? 'blood' : 'ember') : 'teal'} /></span>;
+        })()}
+        <div className={`min-w-0 flex-1 sm:w-full ${u.side === 'party' ? 'w-full' : ''}`}>
+          <div className={`text-xs sm:text-sm truncate ${boss ? 'text-red-200 font-display' : u.uid === 'hero' ? 'text-amber-100 font-display' : 'text-bone'}`}>{u.name}{u.row === 'back' ? <span className="text-[9px] text-mist sm:block sm:leading-tight">{' '}{T('· retrovia')}</span> : ''}</div>
+          <Bar value={u.hp} max={u.maxHp} color={u.side === 'enemy' ? 'bg-gradient-to-r from-red-900 to-red-500' : 'bg-gradient-to-r from-emerald-800 to-emerald-500'} height="h-1.5 sm:h-2" />
           <div className="text-[10px] text-mist">{Math.max(0, Math.round(u.hp))}/{u.maxHp}{u.tags.includes('liar') && (u.revealed || hasFlag(s, 'know_word')) ? T(' · 🎭 bugiardo') : ''}{u.tags.includes('listener') ? ' · 👂' : ''}</div>
         </div>
       </div>
@@ -56,8 +63,8 @@ function Unit({ u, s, targetable, onClick }: { u: Combatant; s: GameState; targe
           {comp.mood === 'broken' && <span className="text-[9px] text-red-300">💔 {T('Spezzato')}</span>}
           {comp.mood === 'virtue' && <span className="text-[9px] text-amber-200">✨ {T('Virtù')}</span>}
         </div>); })()}
-      {u.statuses.length > 0 && <div className="flex flex-wrap gap-0.5 mt-1">{u.statuses.map((x, i) => <span key={i} className="text-[9px] px-1 rounded bg-black/60 border border-stone-700">{statusLabel(x.type)}{x.type === 'shield' ? ` ${x.pot}` : ''} {x.dur}</span>)}</div>}
-      {intent && <div className="text-[10px] mt-1 text-orange-300 truncate">⚠️ {intent}</div>}
+      {u.statuses.length > 0 && <div className={`flex flex-wrap gap-0.5 mt-1 sm:justify-center ${u.side === 'party' ? 'justify-center' : ''}`}>{u.statuses.map((x, i) => <span key={i} className="text-[9px] px-1 rounded bg-black/60 border border-stone-700">{statusLabel(x.type)}{x.type === 'shield' ? ` ${x.pot}` : ''} {x.dur}</span>)}</div>}
+      {intent && <div className="text-[10px] mt-1 text-orange-300 truncate sm:rounded-full sm:bg-black/60 sm:border sm:border-orange-900/70 sm:px-2 sm:py-0.5">⚠️ {intent}</div>}
     </button>
   );
 }
@@ -128,6 +135,9 @@ export default function Combat({ state: s, act }: { state: GameState; act: Act }
   const front = (arr: Combatant[]) => arr.filter(u => u.row === 'front');
   const back = (arr: Combatant[]) => arr.filter(u => u.row === 'back');
   const enemyRows = [back(c.enemies), front(c.enemies)].filter(r => r.length);
+  // Primo scontro di sempre: niente regole da leggere, solo l'attacco base evidenziato (le regole arrivano allo scontro dopo)
+  const firstFight = (s.totals.kills || 0) === 0;
+  const guideSkill = firstFight && c.phase === 'player' && !pending ? mainSkills.find(sk => sk.focusGain && canUseSkill(s, sk.id).ok)?.id : undefined;
   const partyRows = [front(c.party), back(c.party)].filter(r => r.length);
 
   return (
@@ -143,14 +153,14 @@ export default function Combat({ state: s, act }: { state: GameState; act: Act }
           </div>
         </div>
       )}
-      {(s.totals.kills || 0) === 0 && !s.tipsSeen.includes('combat') && !intro && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-3 animate-fade"><div className="w-full max-w-lg"><Tip id="combat" state={s} act={act} title={T('Il tuo primo scontro')}>
+      {!firstFight && !s.tipsSeen.includes('combat') && !intro && c.phase === 'player' && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-3 animate-fade"><div className="w-full max-w-lg"><Tip id="combat" state={s} act={act} title={T('⚔️ Come si combatte')}>
           <p>{rich(T('1. Tocca un\'**abilità**, poi il **nemico** da colpire. L\'attacco base dà Focus (◆), le abilità forti lo spendono.'))}</p>
           <p>{rich(T('2. Bordo **verde** = l\'azione è coerente col tuo Fardello e carica la Risonanza. Bordo **rosso** = gli è contraria e genera Dissonanza. Nessuna è sbagliata.'))}</p>
           <p>{T('3. Sotto ogni nemico (⚠) vedi la sua prossima mossa. Le pozioni non consumano il turno.')}</p>
         </Tip></div></div>
       )}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar space-y-2 pt-1">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar space-y-2 pt-1 sm:flex sm:flex-col sm:justify-center-safe">
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base sm:text-lg text-bone">{c.title}</h2>
@@ -164,51 +174,52 @@ export default function Combat({ state: s, act }: { state: GameState; act: Act }
       </div>
 
       {/* Nemici */}
-      <div className="space-y-2">
+      <div className="space-y-2 sm:space-y-0 rounded-2xl sm:py-3 sm:flex sm:flex-wrap sm:justify-center sm:gap-3 sm:bg-[radial-gradient(ellipse_at_50%_0%,rgba(127,29,29,.28),transparent_70%)]">
         {enemyRows.map((row, ri) => (
-          <div key={ri} className={`grid gap-2 ${row.length === 1 ? 'grid-cols-1 max-w-xs mx-auto' : row.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'}`}>
+          <div key={ri} className={`grid gap-2 sm:contents ${row.length === 1 ? 'grid-cols-1 max-w-xs mx-auto sm:max-w-none' : 'grid-cols-2'}`}>
             {row.map(e => <Unit key={e.uid} u={e} s={s} targetable={legalEnemy.has(e.uid) && e.hp > 0} onClick={() => { if (pending) { act(d => playerAct(d, pending.id, e.uid)); setPending(null); } }} />)}
           </div>
         ))}
       </div>
 
-      <div className="text-center text-[11px] text-mist">
+      <div className="text-center text-[11px] sm:text-xs text-mist flex items-center gap-3 before:content-[''] before:flex-1 before:h-px before:bg-gradient-to-r before:from-transparent before:to-stone-700 after:content-[''] after:flex-1 after:h-px after:bg-gradient-to-l after:from-transparent after:to-stone-700"><span>
         {c.phase === 'player' ? (pending ? T('Scegli il bersaglio per {pendingName}{fila} · ', { pendingName: pending.name, fila: pending.melee ? ' (in mischia: solo prima fila)' : '' }) : T('⚔️ Il tuo turno')) : c.phase === 'enemy' ? T('…i nemici agiscono…') : ''}
         {pending && <button className="underline" onClick={() => setPending(null)}>{T('annulla')}</button>}
-      </div>
+      </span></div>
 
       {/* Gruppo */}
-      <div className="space-y-2">
+      <div className={`grid gap-2 ${c.party.length >= 3 ? 'grid-cols-3' : c.party.length === 2 ? 'grid-cols-2' : 'grid-cols-1 max-w-[10rem] mx-auto'} rounded-2xl sm:py-3 sm:flex sm:flex-wrap sm:justify-center sm:gap-3 sm:max-w-none sm:bg-[radial-gradient(ellipse_at_50%_100%,rgba(20,184,166,.14),transparent_70%)]`}>
         {partyRows.map((row, ri) => (
-          <div key={ri} className={`grid gap-2 ${row.length === 1 ? 'grid-cols-1 max-w-xs mx-auto' : row.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+          <div key={ri} className="contents">
             {row.map(p => <Unit key={p.uid} u={p} s={s} targetable={targetAlly && p.hp > 0} onClick={() => { if (pending) { act(d => playerAct(d, pending.id, p.uid)); setPending(null); } }} />)}
           </div>
         ))}
       </div>
 
-      {/* Barre narrative */}
-      <div className="grid grid-cols-3 gap-2 text-[11px]">
-        <Bar value={s.resonance} max={rmax} color={`bg-resonance ${s.resonance >= rmax ? 'res-glow' : ''}`} label={<><span className="text-resonance">{T('◈ Risonanza')}</span><span>{Math.floor(s.resonance)}/{rmax}</span></>} />
-        <Bar value={s.dissonance} max={15} color="bg-dissonance" label={<><span className="text-dissonance">{T('〰 Dissonanza')}</span><span>{Math.floor(s.dissonance)}/15</span></>} />
-        <Bar value={c.focus} max={5} color="bg-amber-500" label={<><span className="text-amber-300">{T('◆ Focus')}</span><span>{c.focus}/5</span></>} />
-      </div>
 
       </div>
 
       {/* Azioni */}
       {c.phase !== 'won' && c.phase !== 'lost' && (
         <div className="panel rounded-xl p-2 sm:p-3 space-y-2 shrink-0 max-h-[55%] overflow-y-auto overscroll-contain no-scrollbar">
+          {/* Barre narrative */}
+      <div className="grid grid-cols-3 gap-2 text-[11px]">
+        <Bar value={s.resonance} max={rmax} color={`bg-resonance ${s.resonance >= rmax ? 'res-glow' : ''}`} label={<><span className="text-resonance">{T('◈ Risonanza')}</span><span>{Math.floor(s.resonance)}/{rmax}</span></>} />
+        <Bar value={s.dissonance} max={15} color="bg-dissonance" label={<><span className="text-dissonance">{T('〰 Dissonanza')}</span><span>{Math.floor(s.dissonance)}/15</span></>} />
+        <Bar value={c.focus} max={5} color="bg-amber-500" label={<><span className="text-amber-300">{T('◆ Focus')}</span><span>{c.focus}/5</span></>} />
+      </div>
           {F && (
             <button disabled={s.resonance < rmax || c.phase !== 'player'} onClick={() => act(d => useEcho(d))} className={`w-full rounded-lg border px-2 py-1.5 text-left transition truncate ${s.resonance >= rmax ? 'border-resonance bg-teal-900/30 res-glow' : 'border-stone-800 opacity-40'}`}>
               <span className="text-sm text-teal-200">✨ {F.echoName}</span> <span className="text-[11px] text-mist hidden sm:inline">— {F.echoDesc}</span>
             </button>
           )}
+          {guideSkill && <div className="text-center text-xs text-amber-200 animate-pulse">{T('👇 Tocca l\'abilità che brilla per colpire il nemico.')}</div>}
           <div className="grid grid-cols-3 lg:grid-cols-6 gap-1.5">
             {mainSkills.map(sk => {
               const ok = canUseSkill(s, sk.id);
               return (
                 <button key={sk.id} disabled={!ok.ok || c.phase !== 'player'} onClick={() => choose(sk)} title={T('{desc} · natura: {n}', { desc: sk.desc, n: sk.natures.map(n => NATURE_LABEL[n]).join(', ') })}
-                  className={`rounded-lg border ${coherenceOf(sk)} bg-black/40 p-1.5 text-left min-w-0 disabled:opacity-35 hover:bg-white/5 ${pending?.id === sk.id ? 'ring-2 ring-ember' : ''}`}>
+                  className={`rounded-lg border ${coherenceOf(sk)} bg-black/40 p-1.5 text-left min-w-0 disabled:opacity-35 hover:bg-white/5 ${pending?.id === sk.id ? 'ring-2 ring-ember' : ''} ${guideSkill === sk.id ? 'ring-2 ring-amber-400 animate-pulseGlow' : ''}`}>
                   <div className="text-xs sm:text-sm text-bone flex items-center gap-1.5 min-w-0">{artFor('skill_' + sk.id) ? <Icon name={'skill_' + sk.id} size={28} /> : sk.icon} <span className="truncate">{sk.name}</span></div>
                   <div className="text-[10px] text-mist truncate">{sk.focusCost ? `◆${sk.focusCost} ` : ''}{sk.focusGain ? '+1◆ ' : ''}{ok.why || sk.natures.map(n => NATURE_LABEL[n]).join('·')}</div>
                 </button>
